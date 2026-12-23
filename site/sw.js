@@ -1,6 +1,6 @@
-const CACHE='um-jameela-github-v6';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./push.js','./push-config.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+const CACHE='um-jameela-github-v7';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./push.js','./push-config.js','./flowers-top.webp','./flowers-bottom.webp','./butterfly.webp','./alexandria-arabic-wght-normal.woff2','./alexandria-latin-wght-normal.woff2'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('um-jameela-github-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;
