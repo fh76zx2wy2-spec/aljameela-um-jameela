@@ -120,6 +120,21 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke
 .dot{transform-box:fill-box;transform-origin:center;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}@keyframes pop{from{scale:0}}
 .fly2{position:absolute;width:62px;left:-26px;top:10%;animation:land 2.1s .5s cubic-bezier(.3,.6,.2,1) both}
 @keyframes land{0%{transform:translate(85vw,-46vh) rotate(-30deg)}45%{transform:translate(36vw,-9vh) rotate(16deg)}72%{transform:translate(8vw,-12vh) rotate(-8deg)}100%{transform:none}}
+/* one-time update welcome */
+.news{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#ffeef2,#fffaf8 62%);transition:opacity .45s;animation:fade .3s}
+.news.bye{opacity:0;pointer-events:none}
+.news .a,.news .b{position:absolute;width:100%;max-width:640px;left:50%;translate:-50% 0;pointer-events:none}.news .a{top:0;animation:down 1.2s cubic-bezier(.2,.8,.2,1) both}.news .b{bottom:0;animation:upf 1.2s cubic-bezier(.2,.8,.2,1) both}
+.news .in{position:relative;width:100%;max-width:340px;text-align:center;display:grid;justify-items:center}
+.news .ring{position:relative;width:246px;height:246px;display:grid;place-items:center}
+.news .ring>svg{position:absolute;inset:0;animation:turn 60s linear infinite}@keyframes turn{to{rotate:360deg}}
+.news .petal{animation:open .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.25s + var(--n)*24ms)}
+.news .app-ic{position:relative;width:112px;height:112px;border-radius:26px;box-shadow:0 14px 34px #a34c6740;animation:drop .8s .1s cubic-bezier(.3,1.5,.5,1) both}@keyframes drop{from{opacity:0;scale:.3;transform:translateY(-60px)}}
+.news .fly2{width:50px;left:46px;top:20px;animation-delay:.9s}
+.news h2{font-size:27px;font-weight:700;line-height:1.45;margin-top:20px;color:var(--rose)}.news p{font-size:16px;margin-top:8px}.news .small{font-size:13px}
+.news .btn{margin-top:26px;font-size:17px;min-height:56px}
+.news h2,.news p,.news .btn{animation:rise .6s .9s both}.news p{animation-delay:1s}.news .btn{animation-delay:1.2s}
+.fall{position:absolute;top:-30px;width:15px;height:20px;border-radius:70% 10% 70% 30%;pointer-events:none;animation:fall var(--t) var(--w) linear infinite}
+@keyframes fall{to{transform:translate(var(--x),108vh) rotate(520deg)}}
 ::view-transition-old(root){animation-duration:.18s}::view-transition-new(root){animation-duration:.3s}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.pen{stroke-dashoffset:0}}
 @media(max-width:350px){.count b{font-size:62px}.title{font-size:27px}.navItem{font-size:10px}}
@@ -260,7 +275,17 @@ function modalHTML(){const e=modal==='journal'&&editingJournal?state.entries.fin
 function milestoneBanner(){const w=Number(state.weekCelebration);if(!Number.isInteger(w)||w<1||w>40)return '';return `<section class="card pinky" role="status"><h3>أهلًا بالأسبوع ${w}</h3><p>تفتّحت بتلة جديدة في رحلتكِ.</p><div class="row" style="margin-top:14px"><button class="btn" onclick="state.weekCelebration=null;save();weekSelected=${w};go('weeks')">اكتشفيه</button><button class="btn soft" onclick="dismissWeekMilestone()">شكرًا</button></div></section>`}
 function intro(){try{if(sessionStorage.getItem('umj-intro'))return;sessionStorage.setItem('umj-intro','1')}catch{return}if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const n=document.createElement('div');n.className='intro';n.innerHTML=document.getElementById('introT').innerHTML;document.body.append(n);const bye=()=>{n.classList.add('bye');setTimeout(()=>n.remove(),650)};n.onclick=bye;setTimeout(bye,3300)}
 function render(){if(!state.profile){onboard();return}if(!state.birth)checkWeekMilestone();const pages={home,week:weeks,weeks,journal,appts:appointments,more,checks,safety,settings,about,sources};shell((pages[tab]||home)());window.umjRefreshPushUI?.()}
-intro();render();
+/* بطاقة «تم التحديث»: مرة واحدة، ومع كل ضغطة على إشعار التحديث */
+const NEWS='2',newsKey='umj-news-seen';
+function news(force){if(!state.profile||document.querySelector('.news'))return false;let seen='';try{seen=localStorage.getItem(newsKey)}catch{}if(seen===NEWS&&!force)return false;
+ const n=document.createElement('div');n.className='news';n.setAttribute('role','dialog');n.setAttribute('aria-modal','true');n.setAttribute('aria-label','تم تحديث التطبيق');
+ const c=['#f3aebe','#d5cdf4','#f6dd8e','#fbd3dd'];
+ n.innerHTML=`<img class="a" src="./flowers-top.webp" alt=""><img class="b" src="./flowers-bottom.webp" alt="">${Array.from({length:16},(_,i)=>`<i class="fall" style="left:${(i*37)%100}%;background:${c[i%4]};--t:${6+i%5}s;--w:${-(i*1.3).toFixed(1)}s;--x:${(i%2?1:-1)*(20+i*4)}px"></i>`).join('')}<div class="in"><div class="ring">${bloom(40,0)}<img class="app-ic" src="./icon-192.png" alt=""><span class="fly2">${bf}</span></div><h2>حيّاكِ يا أم جميلة</h2><p>تطبيقكِ تحدّث، ولبس حلّة جديدة.</p><p class="small">يومياتكِ ومواعيدكِ محفوظة كما هي.</p><button class="btn">تم، خلّيني أشوف</button></div>`;
+ document.body.append(n);n.querySelector('.btn').onclick=()=>{try{localStorage.setItem(newsKey,NEWS);sessionStorage.removeItem('umj-intro')}catch{}tab='home';modal=null;entered=null;window.scrollTo(0,0);intro();render();n.classList.add('bye');setTimeout(()=>n.remove(),500)};return true}
+const fromPush=new URLSearchParams(location.search).get('welcome')===NEWS;if(fromPush)history.replaceState(null,'','./');
+if(!state.profile){try{localStorage.setItem(newsKey,NEWS)}catch{}}
+if(!news(fromPush))intro();render();
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='umj-welcome')news(true)});
 /* لا يُعاد الرسم أثناء الكتابة حتى لا يضيع ما كُتب */
 let shownDay=today();const wake=()=>{if(document.hidden||!state.profile||modal||tab==='settings'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;if(tab==='home'||shownDay!==today()){shownDay=today();render()}};document.addEventListener('visibilitychange',wake);window.addEventListener('focus',wake);if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script><script src="./push-config.js"></script><script type="module" src="./push.js"></script></body></html>
